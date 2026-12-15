@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DailyBible — Palabra Viva Cada Día (RV1909)</title>
+
+  <!-- Tipografías clásicas y modernas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para utilidades de diseño adaptativo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       MODULO CSS 1: TEMAS Y VARIABLES DINÁMICAS POR ESTADO DE ÁNIMO
+       Cada estado de ánimo ajusta los tokens visuales de atmósfera y acento.
+       ========================================================================= */
+    :root {
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+      --bg-primary: #0d0a08;
+      --bg-secondary: #16110d;
+      --bg-card: rgba(25, 19, 14, 0.9);
+      --border-subtle: rgba(229, 169, 60, 0.32);
+      --text-main: #f6f1e7;
+      --text-muted: #b0a493;
+      --accent: #e5a93c;
+      --accent-contrast: #120d06;
+      --accent-glow: rgba(229, 169, 60, 0.22);
+    }
+
+    body[data-mood="epico"] {
+      --bg-primary: #0d0a08;
+      --bg-secondary: #19100b;
+      --bg-card: rgba(27, 19, 14, 0.92);
+      --border-subtle: rgba(229, 169, 60, 0.36);
+      --accent: #e5a93c;
+      --accent-contrast: #120d06;
+      --accent-glow: rgba(229, 169, 60, 0.24);
+    }
+
+    body[data-mood="triste"] {
+      --bg-primary: #080c14;
+      --bg-secondary: #0f1726;
+      --bg-card: rgba(15, 23, 38, 0.92);
+      --border-subtle: rgba(125, 168, 224, 0.32);
+      --accent: #8ab8f0;
+      --accent-contrast: #07101d;
+      --accent-glow: rgba(125, 168, 224, 0.2);
+    }
+
+    body[data-mood="fuerza"] {
+      --bg-primary: #120a07;
+      --bg-secondary: #21120c;
+      --bg-card: rgba(32, 19, 13, 0.92);
+      --border-subtle: rgba(240, 122, 56, 0.34);
+      --accent: #f28141;
+      --accent-contrast: #160903;
+      --accent-glow: rgba(242, 129, 65, 0.22);
+    }
+
+    body[data-mood="paz"] {
+      --bg-primary: #08100d;
+      --bg-secondary: #0e1d18;
+      --bg-card: rgba(15, 28, 23, 0.92);
+      --border-subtle: rgba(116, 190, 152, 0.32);
+      --accent: #7cc9a2;
+      --accent-contrast: #06140e;
+      --accent-glow: rgba(124, 201, 162, 0.2);
+    }
+
+    body[data-mood="sabiduria"] {
+      --bg-primary: #0d0913;
+      --bg-secondary: #191024;
+      --bg-card: rgba(25, 18, 35, 0.92);
+      --border-subtle: rgba(186, 142, 232, 0.32);
+      --accent: #c498eb;
+      --accent-contrast: #11081b;
+      --accent-glow: rgba(196, 152, 235, 0.2);
+    }
+
+    /* =========================================================================
+       MODULO CSS 2: LAYOUT GLOBAL Y ATMÓSFERA
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 55%, #070709 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      transition: background 0.6s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      top: -12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92vw;
+      max-width: 960px;
+      height: 520px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      filter: blur(55px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.7s ease;
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .app-container {
+        padding: 2.25rem 1.5rem 3.5rem;
+        gap: 2.25rem;
+      }
+    }
+
+    /* =========================================================================
+       MODULO CSS 3: COMPONENTES, TARJETA ÉPICA, BOTONES Y NOTIFICACIONES
+       ========================================================================= */
+    .brand-crest {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--accent-glow);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px -6px var(--accent-glow);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      color: var(--text-main);
+      letter-spacing: 0.05em;
+    }
+
+    .date-pill {
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mood-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      transition: all 0.2s ease;
+    }
+
+    .mood-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .mood-btn.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--text-main);
+      font-weight: 600;
+      box-shadow: 0 0 18px -4px var(--accent-glow);
+    }
+
+    .verse-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.62), 0 0 40px -15px var(--accent-glow);
+      backdrop-filter: blur(14px);
+      transition: opacity 0.22s ease, transform 0.25s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .verse-card.is-swapping {
+      opacity: 0.25;
+      transform: translateY(6px);
+    }
+
+    .badge-mood {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge-day {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .verse-quote {
+      font-family: var(--font-serif);
+      color: var(--text-main);
+      border-left: 3px solid var(--accent);
+    }
+
+    .verse-ref {
+      font-family: var(--font-display);
+      color: var(--accent);
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 700;
+    }
+
+    .action-btn.primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .action-btn.saved {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .favorites-panel {
+      background: rgba(16, 15, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+    }
+
+    .fav-card {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .fav-ref {
+      font-family: var(--font-display);
+      color: var(--accent);
+    }
+
+    /* Notificación Toast */
+    .toast-banner {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      left: 1.25rem;
+      max-width: 380px;
+      margin-left: auto;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 700;
+      font-size: 0.875rem;
+      padding: 0.75rem 1.1rem;
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .toast-banner {
+        left: auto;
+        text-align: left;
+      }
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body data-mood="epico">
+  <!-- Resplandor ambiental dinámico -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Encabezado principal -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/10">
+      <div class="flex items-center gap-3.5">
+        <div class="brand-crest" aria-hidden="true">✝</div>
+        <div>
+          <h1 class="brand-title text-xl sm:text-2xl font-black leading-tight">DailyBible</h1>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">Reina-Valera 1909 · Palabra Viva Cada Día</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div id="current-date-display" class="date-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium capitalize">
+          Cargando fecha...
+        </div>
+        <button
+          id="btn-toggle-favs"
+          type="button"
+          class="action-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 cursor-pointer"
+          aria-expanded="false"
+          aria-controls="favorites-section"
+        >
+          <span>★ Guardados</span>
+          <span id="fav-count-badge" class="px-1.5 py-0.2 rounded-full text-xs font-bold bg-black/40 text-[var(--accent)]">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Escenario central -->
+    <main class="flex flex-col gap-6 my-auto">
+      <!-- Selector de estado de ánimo / día -->
+      <section aria-label="Selector de estado de ánimo y día" class="flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-medium text-[var(--text-muted)]">
+            ¿Cómo viene el día o cómo está tu ánimo hoy?
+          </span>
+          <span id="schedule-hint" class="text-xs text-[var(--accent)] font-medium"></span>
+        </div>
+
+        <div id="mood-buttons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <button type="button" class="mood-btn active px-3 py-2.5 rounded-xl text-xs sm:text-sm text-left sm:text-center cursor-pointer" data-mood="auto">
+            ✨ Automático
+          </button>
+          <button type="button" class="mood-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm text-left sm:text-center cursor-pointer" data-mood="epico">
+            ⚔️ Épico
+          </button>
+          <button type="button" class="mood-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm text-left sm:text-center cursor-pointer" data-mood="triste">
+            🌧️ Tristeza
+          </button>
+          <button type="button" class="mood-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm text-left sm:text-center cursor-pointer" data-mood="fuerza">
+            🔥 Fuerza
+          </button>
+          <button type="button" class="mood-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm text-left sm:text-center cursor-pointer" data-mood="paz">
+            🕊️ Paz
+          </button>
+          <button type="button" class="mood-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm text-left sm:text-center cursor-pointer" data-mood="sabiduria">
+            📜 Sabiduría
+          </button>
+        </div>
+      </section>
+
+      <!-- Tarjeta principal del versículo -->
+      <article id="verse-card" class="verse-card rounded-2xl p-5 sm:p-8 md:p-10 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="active-mood-badge" class="badge-mood px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider">
+            ⚔️ Modo Épico
+          </span>
+          <span id="day-context-badge" class="badge-day px-3 py-1 rounded-lg text-xs font-medium">
+            Selección del día
+          </span>
+        </div>
+
+        <blockquote id="verse-text" class="verse-quote text-2xl sm:text-3xl md:text-[2.1rem] font-semibold leading-snug sm:leading-relaxed pl-4 sm:pl-6 my-1">
+          Cargando las Escrituras de Reina-Valera 1909...
+        </blockquote>
+
+        <div class="flex flex-col gap-2">
+          <cite id="verse-ref" class="verse-ref not-italic text-base sm:text-lg font-bold tracking-wide">
+            —
+          </cite>
+          <p id="verse-reflection" class="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed"></p>
+        </div>
+
+        <!-- Acciones del versículo -->
+        <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <button
+            id="btn-another"
+            type="button"
+            class="action-btn primary w-full sm:w-auto px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>↻</span>
+            <span>Otro versículo de este ánimo</span>
+          </button>
+
+          <div class="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto">
+            <button
+              id="btn-copy"
+              type="button"
+              class="action-btn px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>📋</span>
+              <span>Copiar</span>
+            </button>
+
+            <button
+              id="btn-fav"
+              type="button"
+              class="action-btn px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span id="fav-btn-icon">☆</span>
+              <span id="fav-btn-label">Guardar</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Cajón / Sección de Favoritos Guardados -->
+      <section id="favorites-section" class="favorites-panel rounded-2xl p-5 sm:p-6" hidden aria-label="Versículos guardados">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/10">
+          <div>
+            <h2 class="verse-ref text-base sm:text-lg font-bold">Versículos Guardados</h2>
+            <p class="text-xs text-[var(--text-muted)]">Almacenados localmente en tu navegador</p>
+          </div>
+          <button
+            id="btn-clear-favs"
+            type="button"
+            class="text-xs sm:text-sm text-rose-300 hover:text-rose-200 underline underline-offset-4 cursor-pointer px-2 py-1"
+          >
+            Limpiar todo
+          </button>
+        </div>
+
+        <ul id="favorites-list" class="flex flex-col gap-3"></ul>
+      </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="pt-4 border-t border-white/10 text-center text-xs text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>DailyBible · Texto bíblico clásico Reina-Valera 1909</span>
+      <span>Arquitectura modular interna · Selección diaria determinista</span>
+    </footer>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       MODULO JS 1: BASE DE DATOS DE VERSÍCULOS (REINA-VALERA 1909)
+       Contiene versículos épicos adicionales y categorías por estado de ánimo.
+       ========================================================================= */
+    const DailyBibleData = (() => {
+      const MOOD_LABELS = {
+        epico: "⚔️ Modo Épico / Batalla",
+        triste: "🌧️ Tristeza y Consuelo",
+        fuerza: "🔥 Fuerza y Coraje",
+        paz: "🕊️ Paz y Calma",
+        sabiduria: "📜 Sabiduría y Dirección"
+      };
+
+      const VERSES_DB = {
+        epico: [
+          {
+            id: "epi-1",
+            ref: "Josué 1:9",
+            text: "Mira que te mando que te esfuerces y seas valiente: no temas ni desmayes, porque Jehová tu Dios será contigo en donde quiera que fueres.",
+            reflection: "Mandato firme para avanzar con determinación sin ceder ante el temor."
+          },
+          {
+            id: "epi-2",
+            ref: "Salmos 144:1",
+            text: "Bendito sea Jehová, mi roca, que enseña mis manos a la batalla, y mis dedos a la guerra.",
+            reflection: "Temple de acero para los días en que toca pelear cada palmo."
+          },
+          {
+            id: "epi-3",
+            ref: "Efesios 6:11-13",
+            text: "Vestíos de toda la armadura de Dios, para que podáis estar firmes contra las asechanzas del diablo. Porque no tenemos lucha contra sangre y carne; sino contra principados, contra potestades, contra señores del mundo, gobernadores de estas tinieblas, contra malicias espirituales en los aires. Por tanto, tomad toda la armadura de Dios, para que podáis resistir en el día malo, y estar firmes, habiendo acabado todo.",
+            reflection: "Armadura completa para mantenerse en pie cuando arrecia el combate."
+          },
+          {
+            id: "epi-4",
+            ref: "Romanos 8:31, 37",
+            text: "¿Pues qué diremos a esto? Si Dios por nosotros, ¿quién contra nosotros?... Antes, en todas estas cosas hacemos más que vencer por medio de aquel que nos amó.",
+            reflection: "No solo resistir, sino salir más que vencedores frente a cualquier adversidad."
+          },
+          {
+            id: "epi-5",
+            ref: "Salmos 18:32-34",
+            text: "Dios es el que me ciñe de fuerza, e hizo perfecto mi camino; quien hace mis pies como de ciervas, e hízome estar sobre mis alturas; quien enseña mis manos para la batalla, y será quebrado con mis brazos el arco de acero.",
+            reflection: "Fuerza para escalar alturas y romper defensas que parecían infranqueables."
+          },
+          {
+            id: "epi-6",
+            ref: "Apocalipsis 19:11, 16",
+            text: "Y vi el cielo abierto; y he aquí un caballo blanco, y el que estaba sentado sobre él, era llamado Fiel y Verdadero, el cual con justicia juzga y pelea. Y en su vestidura y en su muslo tiene escrito este nombre: REY DE REYES Y SEÑOR DE SEÑORES.",
+            reflection: "La majestad soberana del Rey invicto marca el rumbo de la historia."
+          },
+          {
+            id: "epi-7",
+            ref: "2 Timoteo 4:7",
+            text: "He peleado la buena batalla, he acabado la carrera, he guardado la fe.",
+            reflection: "Honra y perseverancia hasta cruzar la meta sin rendirse a mitad de camino."
+          },
+          {
+            id: "epi-8",
+            ref: "Deuteronomio 31:6",
+            text: "Esforzaos y cobrad ánimo; no temáis, ni tengáis miedo de ellos, porque Jehová tu Dios es el que va contigo: no te dejará ni te desamparará.",
+            reflection: "Respaldo inquebrantable cuando el panorama exige valentía."
+          }
+        ],
+
+        triste: [
+          {
+            id: "tri-1",
+            ref: "Salmos 34:18",
+            text: "Cercano está Jehová a los quebrantados de corazón; y salvará a los contritos de espíritu.",
+            reflection: "Cuando el corazón pesa y faltan las palabras, hay cercanía real."
+          },
+          {
+            id: "tri-2",
+            ref: "Salmos 30:5",
+            text: "Porque un momento será su furor; mas en su voluntad está la vida: por la tarde durará el lloró, y a la mañana vendrá la alegría.",
+            reflection: "La noche y el llanto tienen límite; el amanecer trae alivio."
+          },
+          {
+            id: "tri-3",
+            ref: "Mateo 11:28",
+            text: "Venid a mí todos los que estáis trabajados y cargados, que yo os haré descansar.",
+            reflection: "Lugar de descanso cuando la carga diaria supera las fuerzas."
+          },
+          {
+            id: "tri-4",
+            ref: "Salmos 23:4",
+            text: "Aunque ande en valle de sombra de muerte, no temeré mal alguno; porque tú estarás conmigo: tu vara y tu cayado me infundirán aliento.",
+            reflection: "Aun atravesando sombras profundas, no caminas abandonado."
+          },
+          {
+            id: "tri-5",
+            ref: "Apocalipsis 21:4",
+            text: "Y limpiará Dios toda lágrima de los ojos de ellos; y la muerte no será más; y no habrá más llanto, ni clamor, ni dolor: porque las primeras cosas son pasadas.",
+            reflection: "Consuelo definitivo frente al dolor y las pérdidas de este tiempo."
+          }
+        ],
+
+        fuerza: [
+          {
+            id: "fue-1",
+            ref: "Filipenses 4:13",
+            text: "Todo lo puedo en Cristo que me fortalece.",
+            reflection: "Vigor renovado para afrontar lo que hoy parece cuesta arriba."
+          },
+          {
+            id: "fue-2",
+            ref: "Isaías 40:31",
+            text: "Mas los que esperan a Jehová tendrán nuevas fuerzas; levantarán las alas como águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.",
+            reflection: "Aliento fresco cuando el cansancio acumulado amenaza con detenerte."
+          },
+          {
+            id: "fue-3",
+            ref: "Isaías 41:10",
+            text: "No temas, que yo soy contigo; no desmayes, que yo soy tu Dios que te esfuerzo: siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.",
+            reflection: "Sostén firme para no desmayar en medio de la presión."
+          },
+          {
+            id: "fue-4",
+            ref: "2 Timoteo 1:7",
+            text: "Porque no nos ha dado Dios el espíritu de temor, sino el de fortaleza, y de amor, y de templanza.",
+            reflection: "Fortaleza, amor y dominio propio frente a cualquier duda."
+          },
+          {
+            id: "fue-5",
+            ref: "1 Corintios 16:13",
+            text: "Velad, estad firmes en la fe; portaos varonilmente, y esforzaos.",
+            reflection: "Firmeza y carácter para sostener tu postura hoy."
+          }
+        ],
+
+        paz: [
+          {
+            id: "paz-1",
+            ref: "Juan 14:27",
+            text: "La paz os dejo, mi paz os doy: no como el mundo la da, yo os la doy. No se turbe vuestro corazón, ni tenga miedo.",
+            reflection: "Serenidad profunda que no depende de que todo alrededor esté en calma."
+          },
+          {
+            id: "paz-2",
+            ref: "Filipenses 4:6-7",
+            text: "Por nada estéis afanosos; sino sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias. Y la paz de Dios, que sobrepuja todo entendimiento, guardará vuestros corazones y vuestros entendimientos en Cristo Jesús.",
+            reflection: "Suelta el afán y deja que la paz guarde mente y corazón."
+          },
+          {
+            id: "paz-3",
+            ref: "Salmos 4:8",
+            text: "En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me haces estar confiado.",
+            reflection: "Descanso confiado para cerrar el día sin sobresaltos."
+          },
+          {
+            id: "paz-4",
+            ref: "Isaías 26:3",
+            text: "Tú le guardarás en completa paz cuyo pensamiento en ti persevera; porque en ti se ha confiado.",
+            reflection: "Paz estable cuando el pensamiento se ancla en lo eterno."
+          }
+        ],
+
+        sabiduria: [
+          {
+            id: "sab-1",
+            ref: "Proverbios 3:5-6",
+            text: "Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia. Reconócelo en todos tus caminos, y él enderezará tus veredas.",
+            reflection: "Claridad y dirección cuando toca decidir con acierto."
+          },
+          {
+            id: "sab-2",
+            ref: "Santiago 1:5",
+            text: "Y si alguno de vosotros tiene falta de sabiduría, demándela a Dios, el cual da a todos abundantemente, y no zahiere; y le será dada.",
+            reflection: "Sabiduría disponible sin reproches cuando necesitas discernimiento."
+          },
+          {
+            id: "sab-3",
+            ref: "Salmos 119:105",
+            text: "Lámpara es a mis pies tu palabra, y lumbrera a mi camino.",
+            reflection: "Luz paso a paso para no tropezar en lo incierto."
+          },
+          {
+            id: "sab-4",
+            ref: "Proverbios 27:17",
+            text: "Hierro con hierro se aguza; y el hombre aguza el rostro de su amigo.",
+            reflection: "Crecimiento mutuo y lucidez en buena compañía."
+          }
+        ]
+      };
+
+      return {
+        MOOD_LABELS,
+        VERSES_DB
+      };
+    })();
+
+    /* =========================================================================
+       MODULO JS 2: MOTOR DIARIO Y DE DÍA DE LA SEMANA
+       Determina el tono por defecto según el día de la semana y selecciona
+       el versículo correspondiente a la fecha actual de forma determinista.
+       ========================================================================= */
+    const DailyBibleEngine = (() => {
+      const WEEKLY_SCHEDULE = {
+        0: { mood: "paz", reason: "Domingo de paz y descanso", shortHint: "Domingo → Paz" },
+        1: { mood: "epico", reason: "Lunes épico para abrir batalla", shortHint: "Lunes → Épico" },
+        2: { mood: "fuerza", reason: "Martes de fuerza y empuje", shortHint: "Martes → Fuerza" },
+        3: { mood: "sabiduria", reason: "Miércoles de sabiduría y enfoque", shortHint: "Miércoles → Sabiduría" },
+        4: { mood: "epico", reason: "Jueves épico de conquista", shortHint: "Jueves → Épico" },
+        5: { mood: "fuerza", reason: "Viernes de fuerza para cerrar", shortHint: "Viernes → Fuerza" },
+        6: { mood: "paz", reason: "Sábado de calma y renovación", shortHint: "Sábado → Paz" }
+      };
+
+      function getTodayInfo(date = new Date()) {
+        const dayOfWeek = date.getDay();
+        const plan = WEEKLY_SCHEDULE[dayOfWeek] || WEEKLY_SCHEDULE.epico || {
+          mood: "epico",
+          reason: "Jornada épica",
+          shortHint: "Modo Épico"
+        };
+
+        const formattedDate = date.toLocaleDateString("es-ES", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+
+        // Semilla numérica única por día (YYYYMMDD) + desplazamiento por día de semana
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const daySeed = year * 10000 + month * 100 + day + dayOfWeek * 7;
+
+        return {
+          dayOfWeek,
+          formattedDate,
+          daySeed,
+          defaultMood: plan.mood,
+          dayReason: plan.reason,
+          shortHint: plan.shortHint
+        };
+      }
+
+      function getDailyVerseForMood(mood, daySeed) {
+        const list = DailyBibleData.VERSES_DB[mood] || DailyBibleData.VERSES_DB.epico;
+        const safeSeed = Math.abs(Number(daySeed) || 1);
+        const index = safeSeed % list.length;
+        return { verse: list[index], index };
+      }
+
+      function getNextVerseInMood(mood, currentIndex) {
+        const list = DailyBibleData.VERSES_DB[mood] || DailyBibleData.VERSES_DB.epico;
+        const nextIndex = ((Number(currentIndex) || 0) + 1) % list.length;
+        return { verse: list[nextIndex], index: nextIndex };
+      }
+
+      return {
+        getTodayInfo,
+        getDailyVerseForMood,
+        getNextVerseInMood
+      };
+    })();
+
+    /* =========================================================================
+       MODULO JS 3: ALMACENAMIENTO LOCAL DE FAVORITOS
+       Gestiona guardar, quitar y limpiar favoritos en localStorage con seguridad.
+       ========================================================================= */
+    const DailyBibleStorage = (() => {
+      const STORAGE_KEY = "dailybible_rv1909_favorites_v1";
+
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+          console.warn("DailyBibleStorage: error al leer favoritos:", error);
+          return [];
+        }
+      }
+
+      function saveFavorites(favorites) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+        } catch (error) {
+          console.warn("DailyBibleStorage: error al guardar favoritos:", error);
+        }
+      }
+
+      function toggleFavorite(verse) {
+        if (!verse || !verse.id) {
+          return { favorites: loadFavorites(), isSaved: false };
+        }
+        const current = loadFavorites();
+        const exists = current.some((item) => item.id === verse.id);
+        const updated = exists
+          ? current.filter((item) => item.id !== verse.id)
+          : [{ ...verse }, ...current];
+
+        saveFavorites(updated);
+        return { favorites: updated, isSaved: !exists };
+      }
+
+      function clearAllFavorites() {
+        saveFavorites([]);
+        return [];
+      }
+
+      return {
+        loadFavorites,
+        saveFavorites,
+        toggleFavorite,
+        clearAllFavorites
+      };
+    })();
+
+    /* =========================================================================
+       MODULO JS 4: INTERFAZ DE USUARIO (DOM, TEMAS, FAVORITOS Y TOASTS)
+       ========================================================================= */
+    const DailyBibleUI = (() => {
+      let swapTimeout = null;
+      let toastTimeout = null;
+
+      function renderDate(formattedDate) {
+        const el = document.getElementById("current-date-display");
+        if (el) el.textContent = formattedDate;
+      }
+
+      function renderScheduleHint(text) {
+        const el = document.getElementById("schedule-hint");
+        if (el) el.textContent = text;
+      }
+
+      function renderMoodButtons(selectedMode) {
+        const buttons = document.querySelectorAll("#mood-buttons .mood-btn");
+        buttons.forEach((btn) => {
+          const isActive = btn.dataset.mood === selectedMode;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+
+      function renderVerseCard({ verse, effectiveMood, contextLabel, isFavorite }) {
+        const card = document.getElementById("verse-card");
+        const moodBadge = document.getElementById("active-mood-badge");
+        const dayBadge = document.getElementById("day-context-badge");
+        const textEl = document.getElementById("verse-text");
+        const refEl = document.getElementById("verse-ref");
+        const reflEl = document.getElementById("verse-reflection");
+        const favBtn = document.getElementById("btn-fav");
+        const favIcon = document.getElementById("fav-btn-icon");
+        const favLabel = document.getElementById("fav-btn-label");
+
+        document.body.setAttribute("data-mood", effectiveMood);
+
+        if (card) {
+          card.classList.add("is-swapping");
+        }
+
+        clearTimeout(swapTimeout);
+        swapTimeout = setTimeout(() => {
+          if (moodBadge) {
+            moodBadge.textContent = DailyBibleData.MOOD_LABELS[effectiveMood] || "⚔️ Modo Épico";
+          }
+          if (dayBadge) {
+            dayBadge.textContent = contextLabel;
+          }
+          if (textEl) {
+            textEl.textContent = `«${verse.text}»`;
+          }
+          if (refEl) {
+            refEl.textContent = `${verse.ref} · Reina-Valera 1909`;
+          }
+          if (reflEl) {
+            reflEl.textContent = verse.reflection;
+          }
+          if (favBtn) {
+            favBtn.classList.toggle("saved", Boolean(isFavorite));
+          }
+          if (favIcon) {
+            favIcon.textContent = isFavorite ? "★" : "☆";
+          }
+          if (favLabel) {
+            favLabel.textContent = isFavorite ? "Guardado" : "Guardar";
+          }
+          if (card) {
+            card.classList.remove("is-swapping");
+          }
+        }, 120);
+      }
+
+      function updateFavoritesCount(count) {
+        const badge = document.getElementById("fav-count-badge");
+        if (badge) badge.textContent = String(count);
+      }
+
+      function setFavoritesDrawerOpen(isOpen) {
+        const section = document.getElementById("favorites-section");
+        const toggleBtn = document.getElementById("btn-toggle-favs");
+        if (section) section.hidden = !isOpen;
+        if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      }
+
+      function renderFavoritesList(favorites, onRemove) {
+        const list = document.getElementById("favorites-list");
+        updateFavoritesCount(favorites.length);
+
+        if (!list) return;
+        list.innerHTML = "";
+
+        if (!favorites.length) {
+          const empty = document.createElement("li");
+          empty.className = "fav-card rounded-xl p-4 text-sm text-[var(--text-muted)] text-center";
+          empty.textContent = "Aún no tienes versículos guardados. Pulsa «Guardar» en el versículo que quieras conservar.";
+          list.appendChild(empty);
+          return;
+        }
+
+        favorites.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "fav-card rounded-xl p-4 flex items-start justify-between gap-3";
+
+          const textBox = document.createElement("div");
+          textBox.className = "flex flex-col gap-1 min-w-0";
+
+          const refTitle = document.createElement("strong");
+          refTitle.className = "fav-ref text-sm font-bold";
+          refTitle.textContent = `${item.ref} (RV1909)`;
+
+          const quoteSpan = document.createElement("span");
+          quoteSpan.className = "text-sm text-[var(--text-main)] leading-relaxed";
+          quoteSpan.textContent = `«${item.text}»`;
+
+          textBox.append(refTitle, quoteSpan);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "px-2.5 py-1 rounded-lg text-xs text-[var(--text-muted)] hover:text-rose-300 hover:bg-white/5 transition-colors cursor-pointer shrink-0";
+          removeBtn.setAttribute("aria-label", `Eliminar ${item.ref} de favoritos`);
+          removeBtn.title = "Eliminar de favoritos";
+          removeBtn.textContent = "✕";
+          removeBtn.addEventListener("click", () => onRemove(item));
+
+          li.append(textBox, removeBtn);
+          list.appendChild(li);
+        });
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2500);
+      }
+
+      return {
+        renderDate,
+        renderScheduleHint,
+        renderMoodButtons,
+        renderVerseCard,
+        updateFavoritesCount,
+        setFavoritesDrawerOpen,
+        renderFavoritesList,
+        showToast
+      };
+    })();
+
+    /* =========================================================================
+       MODULO JS 5: ORQUESTADOR PRINCIPAL DE DAILYBIBLE
+       Coordina el estado, los eventos y la sincronización entre módulos.
+       ========================================================================= */
+    const DailyBibleApp = (() => {
+      const today = DailyBibleEngine.getTodayInfo();
+
+      const state = {
+        selectedMode: "auto",
+        effectiveMood: today.defaultMood,
+        currentIndex: 0,
+        currentVerse: null,
+        favorites: DailyBibleStorage.loadFavorites(),
+        favoritesOpen: false
+      };
+
+      function syncVerseView(nextIndex = null) {
+        const isAuto = state.selectedMode === "auto";
+        state.effectiveMood = isAuto ? today.defaultMood : state.selectedMode;
+
+        if (nextIndex === null) {
+          const daily = DailyBibleEngine.getDailyVerseForMood(state.effectiveMood, today.daySeed);
+          state.currentVerse = daily.verse;
+          state.currentIndex = daily.index;
+        } else {
+          const cycled = DailyBibleEngine.getNextVerseInMood(state.effectiveMood, nextIndex);
+          state.currentVerse = cycled.verse;
+          state.currentIndex = cycled.index;
+        }
+
+        const contextLabel = isAuto
+          ? `Automático · ${today.dayReason}`
+          : "Modo manual seleccionado";
+
+        const isFavorite = state.favorites.some((fav) => fav.id === state.currentVerse.id);
+
+        DailyBibleUI.renderMoodButtons(state.selectedMode);
+        DailyBibleUI.renderVerseCard({
+          verse: state.currentVerse,
+          effectiveMood: state.effectiveMood,
+          contextLabel,
+          isFavorite
+        });
+      }
+
+      function handleFavoriteRemoval(verseItem) {
+        const result = DailyBibleStorage.toggleFavorite(verseItem);
+        state.favorites = result.favorites;
+        DailyBibleUI.renderFavoritesList(state.favorites, handleFavoriteRemoval);
+        syncVerseView(state.currentIndex - 1);
+        DailyBibleUI.showToast("Versículo eliminado de guardados");
+      }
+
+      async function handleCopyVerse() {
+        if (!state.currentVerse) return;
+        const formatted = `«${state.currentVerse.text}» — ${state.currentVerse.ref} (Reina-Valera 1909 · DailyBible)`;
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(formatted);
+            DailyBibleUI.showToast("Versículo copiado al portapapeles");
+            return;
+          }
+        } catch (_) {
+          // Fallback compatible con iframes o contextos restringidos
+        }
+
+        try {
+          const helper = document.createElement("textarea");
+          helper.value = formatted;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand("copy");
+          document.body.removeChild(helper);
+          DailyBibleUI.showToast("Versículo copiado al portapapeles");
+        } catch (_) {
+          DailyBibleUI.showToast("No se pudo copiar el texto automáticamente");
+        }
+      }
+
+      function bindEvents() {
+        const moodButtons = document.getElementById("mood-buttons");
+        if (moodButtons) {
+          moodButtons.addEventListener("click", (event) => {
+            const btn = event.target.closest(".mood-btn");
+            if (!btn || !btn.dataset.mood) return;
+            state.selectedMode = btn.dataset.mood;
+            syncVerseView();
+          });
+        }
+
+        const anotherBtn = document.getElementById("btn-another");
+        if (anotherBtn) {
+          anotherBtn.addEventListener("click", () => {
+            syncVerseView(state.currentIndex);
+          });
+        }
+
+        const copyBtn = document.getElementById("btn-copy");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", handleCopyVerse);
+        }
+
+        const favBtn = document.getElementById("btn-fav");
+        if (favBtn) {
+          favBtn.addEventListener("click", () => {
+            if (!state.currentVerse) return;
+            const result = DailyBibleStorage.toggleFavorite(state.currentVerse);
+            state.favorites = result.favorites;
+            DailyBibleUI.renderFavoritesList(state.favorites, handleFavoriteRemoval);
+            syncVerseView(state.currentIndex - 1);
+            DailyBibleUI.showToast(
+              result.isSaved ? "Guardado en tus versículos" : "Quitado de tus versículos"
+            );
+          });
+        }
+
+        const toggleFavsBtn = document.getElementById("btn-toggle-favs");
+        if (toggleFavsBtn) {
+          toggleFavsBtn.addEventListener("click", () => {
+            state.favoritesOpen = !state.favoritesOpen;
+            DailyBibleUI.setFavoritesDrawerOpen(state.favoritesOpen);
+          });
+        }
+
+        const clearFavsBtn = document.getElementById("btn-clear-favs");
+        if (clearFavsBtn) {
+          clearFavsBtn.addEventListener("click", () => {
+            state.favorites = DailyBibleStorage.clearAllFavorites();
+            DailyBibleUI.renderFavoritesList(state.favorites, handleFavoriteRemoval);
+            syncVerseView(state.currentIndex - 1);
+            DailyBibleUI.showToast("Se han borrado todos los guardados");
+          });
+        }
+      }
+
+      function init() {
+        DailyBibleUI.renderDate(today.formattedDate);
+        DailyBibleUI.renderScheduleHint(today.shortHint);
+        DailyBibleUI.renderFavoritesList(state.favorites, handleFavoriteRemoval);
+        syncVerseView();
+        bindEvents();
+      }
+
+      return { init };
+    })();
+
+    document.addEventListener("DOMContentLoaded", DailyBibleApp.init);
+  </script>
+</body>
+</html>
